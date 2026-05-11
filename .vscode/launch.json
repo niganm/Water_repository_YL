@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": "d:/客户项目管理/友隆-分级水位模块/除湿器/CodeV0.5-改阈值2700F，200N，待更新固件的最新/AS907XDT-M_V1.0.4/User",
+      "program": "d:/客户项目管理/友隆-分级水位模块/除湿器/CodeV0.5-改阈值2700F，200N，待更新固件的最新/AS907XDT-M_V1.0.4/User/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}

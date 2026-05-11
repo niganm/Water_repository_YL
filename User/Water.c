@@ -1,0 +1,308 @@
+#include "Config.h"
+#include "Water.h"
+#include "Project.h"
+extern xdata uchar  IIC_Full_Wirte_flag ;
+extern  xdata uchar  IIC_Null_Wirte_flag ;
+  
+  
+extern  xdata uchar  IIC_Full_Wirte_low ;
+extern  xdata uchar  IIC_Full_Wirte_high;
+extern  xdata uchar  IIC_Null_Wirte_low ;
+extern  xdata uchar  IIC_Null_Wirte_high;
+
+extern xdata uint Cal_again_CNT;
+
+/********************      全局变量结构体    *********************** */ 
+
+xdata EEPROM EEPROM_buf;
+xdata Flag   Flag_buf;
+xdata Water  Water_buf;
+xdata CAL    Cal_buf;
+/********************      全局变量结构体    *********************** */ 
+
+
+
+xdata uint Last_Fil_Num[SNS_NUM] = {0}; //保存上一次的滤波数据
+
+uchar Cal_Flag=0 ;//写入的标定标志位  
+
+uchar Read_Cal_Flag=0;
+uchar Water_Out;//水位结果输出
+
+xdata uint Full_Diff = 2700;  //6000
+xdata uint Null_Diff = 200;//4000
+bit Raw_Data_Renew_Flag;
+
+
+uchar CAL_again=0;
+
+
+
+xdata Water_CAL_Catch_data_done_flag=0;
+
+
+
+
+void Save_Data_Full_Null_Procesion(void)
+{
+	uchar i;
+	for (i = 0; i < SNS_NUM * 4 + 5; i++)     EEPROM_buf.EEP_Data[i] = 0;   //数组数值清0
+	
+	 EEP_Read();  //数据读取
+	if (EEPROM_buf.EEP_Data[SNS_NUM * 4] == 0x55) //已标定校准
+	{
+		 if(IIC_Full_Wirte_flag==2) //写入满水阈值
+		 {
+	      IIC_Full_Wirte_flag=0;
+		  EEPROM_buf.EEP_Data[SNS_NUM * 4  + 1]=IIC_Full_Wirte_high;	
+		  EEPROM_buf.EEP_Data[SNS_NUM * 4  + 2]=IIC_Full_Wirte_low;				 
+	      Eeprom_Erase_Page();
+          Eeprom_Write_NBytes(0, EEPROM_buf.EEP_Data, SNS_NUM * 4 + 5); //将读到的EEP_Data内的各元素的值写入 EEPROM区域里面
+		   
+		 }
+			 
+		 else if (IIC_Null_Wirte_flag==2)  //写入缺水阈值
+		 {
+		  IIC_Null_Wirte_flag=0;
+		  EEPROM_buf.EEP_Data[SNS_NUM * 4  + 3]=IIC_Null_Wirte_high;	
+		  EEPROM_buf.EEP_Data[SNS_NUM * 4  + 4]=IIC_Null_Wirte_low;
+		  Eeprom_Erase_Page();
+          Eeprom_Write_NBytes(0, EEPROM_buf.EEP_Data, SNS_NUM * 4 + 5); //将读到的EEP_Data内的各元素的值写入 EEPROM区域里面
+		 
+		 }
+		 
+		 EEP_Read();  //回读，刷新阈值的最新数值
+		
+		
+	}
+	else  //懒得写了
+	{
+	
+	 return ;
+	}
+	
+
+}
+
+
+
+uint Filter_Dispose(uchar Fil_Ch)   //滤波函数
+{
+    float mi_data_Filter;
+    uint Ch_Fil_Num = 0;
+
+    if (Last_Fil_Num[Fil_Ch] == 0)
+    {
+        Ch_Fil_Num = Last_Fil_Num[Fil_Ch] = raw_data[Fil_Ch];
+        return Ch_Fil_Num;
+    }
+
+    mi_data_Filter = (0.3) * ((float) raw_data[Fil_Ch]) + (0.7) * (float) Last_Fil_Num[Fil_Ch];
+    Ch_Fil_Num = (uint) mi_data_Filter;
+    Last_Fil_Num[Fil_Ch] = Ch_Fil_Num;
+    return Ch_Fil_Num;
+}
+
+
+void EEP_Read()    
+{
+    uchar i;
+
+    for (i = 0; i < SNS_NUM * 4 + 5; i++)
+    {
+        EEPROM_buf.EEP_Data[i] = Eeprom_Read_Byte(i);  //每个EEP_Data[i]数组的元素各自读取Eeprom_Read_Byte(i)里的元素值，
+    }
+
+    if (EEPROM_buf.EEP_Data[SNS_NUM * 4] == 0x55) //已校准
+    {
+		Read_Cal_Flag=0x01;  //已标定过的
+        for (i = 0; i < SNS_NUM; i++)
+        {
+            EEPROM_buf.Null_Data[i]   = EEPROM_buf.EEP_Data[i * 2] << 8 | EEPROM_buf.EEP_Data[i * 2 + 1];
+            EEPROM_buf.Pull_i_Data[i] = EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2] << 8 | EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2 + 1];
+        }
+		Full_Diff = EEPROM_buf.EEP_Data[SNS_NUM * 4 + 1] <<8 | EEPROM_buf.EEP_Data[SNS_NUM * 4 + 2];  
+		Null_Diff = EEPROM_buf.EEP_Data[SNS_NUM * 4 + 3] <<8 | EEPROM_buf.EEP_Data[SNS_NUM * 4 + 4];
+	
+		
+    }
+    else
+    {
+		Read_Cal_Flag=0x00; //未标定过的
+     
+    }
+}
+
+
+extern uchar Cal_Flag;
+extern xdata Water_CAL_Catch_data_done_flag;
+xdata uint Cal_again_CNT =0;
+xdata uint Cal_Time_Count_500MS=0;
+xdata uint Obtain_Value_CNT=0;
+volatile bit Cal_500MS_Flag=0;
+
+bit judge_time_flag=0;  //40ms标志位，1表示40ms到达，可以获取一次数值了
+
+void CAL_Fil_Time(void)  //标定滤波时间函数,1MS执行一次
+{
+    Obtain_Value_CNT++;//每1ms计数一次
+
+    if (Cal_Flag==1) //主机校准标志位，1表示已进入校准流程
+    {
+        if (adjust_done_flag)//自适应调整完成标志位，1表示自适应调整完成
+        {
+            if (Cal_500MS_Flag==0)//如果500ms标志位没有被置位，继续计数
+            {
+                Cal_Time_Count_500MS++;          //500ms计数
+                if (Cal_Time_Count_500MS >= 500) //500ms到达
+                {
+                    Cal_Time_Count_500MS = 0;
+                    Cal_500MS_Flag = 1;          //500ms标志位被置位，表示500ms到达
+                    Cal_Flag=0;
+                }
+            }
+        }
+
+    }
+
+    if (Obtain_Value_CNT>=40)  //每次40毫秒获取一次数值
+	{
+		judge_time_flag = 1;
+	    Obtain_Value_CNT= 0;	
+        EEPROM_buf.Raw_Data_Fil[0] = Filter_Dispose (0);
+        EEPROM_buf.Raw_Data_Fil[1] = Filter_Dispose (1);
+
+
+        if (Cal_500MS_Flag) //如果500ms标志位被置位，表示500ms到达，开始采集校准数据
+        {  
+            if (Cal_buf.CAL_Fil_Queet_CNT<8)//采8个值
+            {
+            Cal_buf.CAL_Fil_Queet_0[Cal_buf.CAL_Fil_Queet_CNT]=EEPROM_buf.Raw_Data_Fil[0];
+            Cal_buf.CAL_Fil_Queet_1[Cal_buf.CAL_Fil_Queet_CNT]=EEPROM_buf.Raw_Data_Fil[1];
+            Cal_buf.CAL_Fil_Queet_CNT++;                                
+            }
+            else  //如果已经采完8个值，开始处理数据  
+            {
+                Cal_500MS_Flag=0; //500ms标志位清零，停止采集
+                Cal_buf.CAL_Fil_Queet_CNT=0;    //采集完成，计数清零，为下一次采集做准备
+                Water_CAL_Catch_data_done_flag = 1; //采集完成标志            
+            }   
+
+        }
+	}
+}
+
+
+void  Water_Calibration()//水位数据标定   固定水位的电流源
+{
+    uchar i;
+
+    if (Cal_Flag==1)  //电流源的标定保存
+    {
+        Flag_buf.Updata_CAL_flag=1;     //在标定中
+		adjust_done_flag=0;    //当adjust_done_flag为0时，重新自适应过程
+        Eeprom_Erase_Page();   //擦除EEPROM的第0页，为了后续写入标定数据做准备
+		while (adjust_done_flag == 0)  //没自适应完一直卡在while里面，并喂狗
+		{
+			WDT_CTRL = 7;
+		}	
+
+        while(Water_CAL_Catch_data_done_flag == 0)  //等待水位标定数据准备好
+        {
+            WDT_CTRL = 7;
+        }
+
+
+
+		for (i = 0; i < SNS_NUM; i++)  //读取自适应之后最新的数据
+		{
+			EEPROM_buf.Raw_Data_Fil[i] = Filter_Dispose(i);//低通滤波
+		}
+
+		 for (i = 0; i < SNS_NUM * 4 + 5; i++)
+         EEPROM_buf.EEP_Data[i] = 0;   
+		
+		
+        if (adjust_done_flag)
+		{
+		   for (i = 0; i < SNS_NUM; i++)
+			{
+				EEPROM_buf.EEP_Data[i * 2] = EEPROM_buf.Raw_Data_Fil[i] >> 8;
+				EEPROM_buf.EEP_Data[i * 2 + 1] = EEPROM_buf.Raw_Data_Fil[i]; //空值
+				EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2] = pull_i_value[i] >> 8;
+				EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2 + 1] = pull_i_value[i]; //电流源
+				
+				
+			}
+
+        EEPROM_buf.EEP_Data[SNS_NUM * 4] = 0x55;   //EEP_Data[SNS_NUM * 4]最后的一个元素记录 0x55确认标定
+		EEPROM_buf.EEP_Data[SNS_NUM * 4 + 1] =Full_Diff >> 8;  //满水阈值
+		EEPROM_buf.EEP_Data[SNS_NUM * 4 + 2] =Full_Diff ;
+		EEPROM_buf.EEP_Data[SNS_NUM * 4 + 3] =Null_Diff >> 8;  //缺水阈值
+		EEPROM_buf.EEP_Data[SNS_NUM * 4 + 4] =Null_Diff ;
+		
+        // Eeprom_Erase_Page();
+        Eeprom_Write_NBytes(0, EEPROM_buf.EEP_Data, SNS_NUM * 4 + 5); //将读到的EEP_Data内的各元素的值写入 EEPROM区域里面
+
+        for (i = 0; i < SNS_NUM * 4 + 5; i++)
+              EEPROM_buf.EEP_Data[i] = 0;   
+
+              EEP_Read();
+		
+		      CAL_again=1;
+		}
+
+
+    }
+	
+}
+
+
+
+void Water_Judge()   //有水没水判断
+{
+    uint i;
+
+    if (EEPROM_buf.EEP_Data[SNS_NUM * 4] == 0x55) //已校准
+    {
+        for(i = 0; i < SNS_NUM; i++)
+        {
+            base_line[i + SNS_NUM + 1] =EEPROM_buf. Null_Data[i];
+            raw_data[i + SNS_NUM + 1] =EEPROM_buf. Raw_Data_Fil[i];
+
+            if((EEPROM_buf.Raw_Data_Fil[i] + Full_Diff < EEPROM_buf.Null_Data[i]) && (((Water_Out) & (1 << i)) == 0))
+            {
+                Water_buf.Differ_Min_Cnt[i] = 0;
+                Water_buf.Differ_Max_Cnt[i]++;
+
+                if(Water_buf.Differ_Max_Cnt[i] > 5)
+                {
+                    Water_buf.Differ_Max_Cnt[i] = 0;
+                    Water_Out |= (1 << i);
+                }
+            }
+            else
+            {
+                Water_buf.Differ_Max_Cnt[i] = 0;
+            }
+
+            if((EEPROM_buf.Raw_Data_Fil[i] + Null_Diff > EEPROM_buf.Null_Data[i]) && (((Water_Out) & (1 << i)) ))
+            {
+                Water_buf.Differ_Max_Cnt[i] = 0;
+                Water_buf.Differ_Min_Cnt[i]++;
+
+                if(Water_buf.Differ_Min_Cnt[i] > 5)
+                {
+                    Water_buf. Differ_Min_Cnt[i] = 0;
+                    Water_Out &= ~(1 << i);
+                }
+            }
+            else
+            {
+                Water_buf.Differ_Min_Cnt[i] = 0;
+            }
+
+
+        }
+    }
+}

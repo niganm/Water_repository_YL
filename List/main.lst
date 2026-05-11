@@ -1,0 +1,52 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              05/11/2026 11:04:11 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Output\main.obj
+COMPILER INVOKED BY: F:\keil5\C51\BIN\C51.EXE User\main.c OMF2 OPTIMIZE(8,SPEED) BROWSE INCDIR(.\Inc;.\User;.\Source;..\
+                    -AS907XDT-M_V1.0.1;.\User) DEBUG PRINT(.\List\main.lst) OBJECT(.\Output\main.obj)
+
+line level    source
+
+   1          #include "Config.h"
+   2          
+   3          void main(void)
+   4          {
+   5   1          //MCU_Init()初始化函数，调用函数有WDT_Init()、Default_Set_IO()、
+   6   1          //Init_IO()、Function_Init()。
+   7   1          MCU_Init();
+   8   1         
+   9   1      
+  10   1          while (adjust_done_flag == 0)  //如果没有自适应成功就卡住中断里面
+  11   1          {
+  12   2              WDT_CTRL = 7;
+  13   2          }
+  14   1               EEP_Read();   //上电先读一次空的值
+  15   1      
+  16   1          while (1)
+  17   1          {
+  18   2              //清看门狗。
+  19   2              WDT_CTRL = 7;
+  20   2                      AS907XDT_M_Set_Touch_Flag();
+  21   2              //建议将项目功能函数定义在Project.c中或新建c文件。
+  22   2              Project();
+  23   2          }
+  24   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     25    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

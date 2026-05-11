@@ -1,0 +1,83 @@
+{
+    "configurations": [
+        {
+            "name": "windows-gcc-x64",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Inc",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\User",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Source",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.1",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Lib",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Doc"
+            ],
+            "defines": [
+                "__C51__",
+                "__VSCODE_C51__",
+                "reentrant=",
+                "compact=",
+                "small=",
+                "large=",
+                "data=",
+                "idata=",
+                "pdata=",
+                "bdata=",
+                "xdata=",
+                "code=",
+                "bit=char",
+                "sbit=char",
+                "sfr=char",
+                "sfr16=int",
+                "sfr32=int",
+                "interrupt=",
+                "using=",
+                "_at_=",
+                "_priority_=",
+                "_task_="
+            ],
+            "intelliSenseMode": "windows-gcc-x64",
+            "cStandard": "${default}",
+            "cppStandard": "${default}",
+            "compilerPath": "gcc"
+        },
+        {
+            "name": "MCU04F",
+            "includePath": [
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Inc",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\User",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Source",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.1",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Lib",
+                "d:\\客户项目管理\\友隆-分级水位模块\\除湿器\\CodeV0.5-改阈值2700F，200N，待更新固件的最新\\AS907XDT-M_V1.0.4\\Doc"
+            ],
+            "defines": [
+                "__C51__",
+                "__VSCODE_C51__",
+                "reentrant=",
+                "compact=",
+                "small=",
+                "large=",
+                "data=",
+                "idata=",
+                "pdata=",
+                "bdata=",
+                "xdata=",
+                "code=",
+                "bit=char",
+                "sbit=char",
+                "sfr=char",
+                "sfr16=int",
+                "sfr32=int",
+                "interrupt=",
+                "using=",
+                "_at_=",
+                "_priority_=",
+                "_task_="
+            ],
+            "intelliSenseMode": "${default}"
+        }
+    ],
+    "version": 4
+}
