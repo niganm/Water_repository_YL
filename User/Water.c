@@ -37,7 +37,6 @@ bit Raw_Data_Renew_Flag;
 uchar CAL_again=0;
 
 
-
 xdata Water_CAL_Catch_data_done_flag=0;
 
 
@@ -135,15 +134,13 @@ void EEP_Read()
 
 
 extern uchar Cal_Flag;
-extern xdata Water_CAL_Catch_data_done_flag;
-xdata uint Cal_again_CNT =0;
 xdata uint Cal_Time_Count_500MS=0;
 xdata uint Obtain_Value_CNT=0;
 volatile bit Cal_500MS_Flag=0;
 
 bit judge_time_flag=0;  //40ms标志位，1表示40ms到达，可以获取一次数值了
 
-void CAL_Fil_Time(void)  //标定滤波时间函数,1MS执行一次
+void CAL_Fil_Time(void)  //标定滤波数据采集时间函数,1MS执行一次
 {
     Obtain_Value_CNT++;//每1ms计数一次
 
@@ -192,6 +189,64 @@ void CAL_Fil_Time(void)  //标定滤波时间函数,1MS执行一次
 	}
 }
 
+void Water_Data_handle(void)//水位数据处理函数
+{
+    uchar i,j;
+    uint temp=0;
+    if (Water_CAL_Catch_data_done_flag)
+    {
+        for (i = 0; i < 8 - 1; i++)  //从小到大  冒泡排序检测通道的采集数值
+            {
+            for (j = 0; j < 8 - 1 - i; j++) 
+                {
+                if (Cal_buf.CAL_Fil_Queet_0[j] > Cal_buf.CAL_Fil_Queet_0[j + 1])
+                    {
+                    // 交换
+                        temp = Cal_buf.CAL_Fil_Queet_0[j];
+                        Cal_buf.CAL_Fil_Queet_0[j] = Cal_buf.CAL_Fil_Queet_0[j + 1];
+                        Cal_buf.CAL_Fil_Queet_0[j + 1] = temp;
+                    }
+                }
+            }
+
+							
+        for (i = 0; i < 8 - 1; i++)//从小到大  冒泡排序辅助通道的采集数值
+            {
+            for (j = 0; j < 8 - 1 - i; j++) 
+                {
+                    if (Cal_buf.CAL_Fil_Queet_1[j] > Cal_buf.CAL_Fil_Queet_1[j + 1]) 
+                        {
+                            // 交换
+                            temp = Cal_buf.CAL_Fil_Queet_1[j];
+                            Cal_buf.CAL_Fil_Queet_1[j] = Cal_buf.CAL_Fil_Queet_1[j + 1];
+                            Cal_buf.CAL_Fil_Queet_1[j + 1] = temp;
+                            
+                        }
+                }
+
+
+            }
+        for (i = 2; i <= 5; i++) //对中间辅助通道的四个数据求和
+            {  
+                Cal_buf.Queet_Sum[0] += Cal_buf.CAL_Fil_Queet_0[i];
+            }
+		for (i = 2; i <= 5; i++) //对中间辅助通道的四个数据求和
+            {  
+                Cal_buf.Queet_Sum[1] += Cal_buf.CAL_Fil_Queet_1[i]; 
+            }
+		Cal_buf.Queet_average[0]=(uint)(Cal_buf.Queet_Sum[0]>>2);  //对检测通道总和除于4，输出最终平均值
+		Cal_buf.Queet_average[1]=(uint)(Cal_buf.Queet_Sum[1]>>2);  //对辅助通道总和除于4，输出最终平均值
+
+
+        Cal_buf.Queet_Sum[0]=0; //求和完成后，清零，准备下一次校准使用
+        Cal_buf.Queet_Sum[1]=0; 
+
+
+
+    }   
+}
+
+
 
 void  Water_Calibration()//水位数据标定   固定水位的电流源
 {
@@ -212,23 +267,14 @@ void  Water_Calibration()//水位数据标定   固定水位的电流源
             WDT_CTRL = 7;
         }
 
-
-
-		for (i = 0; i < SNS_NUM; i++)  //读取自适应之后最新的数据
-		{
-			EEPROM_buf.Raw_Data_Fil[i] = Filter_Dispose(i);//低通滤波
-		}
-
-		 for (i = 0; i < SNS_NUM * 4 + 5; i++)
-         EEPROM_buf.EEP_Data[i] = 0;   
-		
-		
         if (adjust_done_flag)
 		{
+            Water_Data_handle(); //水位数据处理，得到最终的平均值   
+            
 		   for (i = 0; i < SNS_NUM; i++)
 			{
-				EEPROM_buf.EEP_Data[i * 2] = EEPROM_buf.Raw_Data_Fil[i] >> 8;
-				EEPROM_buf.EEP_Data[i * 2 + 1] = EEPROM_buf.Raw_Data_Fil[i]; //空值
+				EEPROM_buf.EEP_Data[i * 2] = Cal_buf.Queet_average[i]>> 8;
+				EEPROM_buf.EEP_Data[i * 2 + 1] = Cal_buf.Queet_average[i]; //空值
 				EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2] = pull_i_value[i] >> 8;
 				EEPROM_buf.EEP_Data[SNS_NUM * 2 + i * 2 + 1] = pull_i_value[i]; //电流源
 				

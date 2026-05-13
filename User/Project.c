@@ -1,30 +1,6 @@
 #include "Config.h"
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /****************************************************************/
 //函数名：void Project(void)
 //功  能：项目项目功能函数
@@ -59,17 +35,8 @@ void Project(void)//范例
 	
 	}	
 
-	
-	
-	
-
-
-  
   Save_Data_Full_Null_Procesion();
 
-	
-	
-	
     for (i = 0; i < SNS_NUM; i++)
     {
         EEPROM_buf.Raw_Data_Fil[i] = Filter_Dispose(i);//低通滤波
