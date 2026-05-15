@@ -23,7 +23,7 @@ typedef unsigned char BYTE;
 
 //<o>工作模式选择配置 <1=>调试模式 <0=>正常模式
 //<i>TRACEMODE:1为调试模式:可通过上位机查看按键数据;0为正常模式:不可通过上位机查看按键数据。
-#define TRACEMODE   0            //1: 调试模式;0: 正常模式
+#define TRACEMODE   1            //1: 调试模式;0: 正常模式
 
 //<h> 按键扫描参数配置
 
@@ -237,8 +237,8 @@ typedef unsigned char BYTE;
 
 //</h> 按键扫描参数配置
 
-#define ADJUST_STE  0               //自适应步进
-#define ADJUST_LINE (((((ulong)0x0001<<(CTK_RESO + 9)))*70)/100)//自适应目标线-分辨率最大计数的70%
+#define ADJUST_STE     1            //自适应步进
+#define ADJUST_LINE (((((ulong)0x0001<<(CTK_RESO + 9)))*50)/100)//自适应目标线-分辨率最大计数的50%
 
 //<h> 按键软件滤波配置
 //<e>CS_SW:                 滤波算法开关1:打开;0:关闭

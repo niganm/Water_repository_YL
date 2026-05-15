@@ -11,7 +11,15 @@ void Project(void)//范例
 {
     uchar i;
 //	EEP_Read(); 
-	if(Cal_Flag)
+
+
+   if (PB5==0)
+   {
+	Flag_buf.Cal_Flag=1;  //进入标定流程
+   }
+
+
+	if(Flag_buf.Cal_Flag)
 	{
 	  Read_Cal_Flag=0x01;  //已标定过的
 	}
@@ -51,4 +59,7 @@ void Project(void)//范例
     }
 
     raw_data[SNS_NUM] = Water_Out;
+	base_line[5] = EEPROM_buf.Pull_i_Data[0] ;
+	base_line[6] = EEPROM_buf.Pull_i_Data[1] ;
+	// raw_data[8]= Water_CAL_Catch_data_done_flag;
 }

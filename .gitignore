@@ -1,0 +1,29 @@
+# Keil build outputs
+List/
+Output/
+
+# Keil generated files
+*.lst
+*.map
+*.obj
+*.o
+*.d
+*.crf
+*.htm
+*.lnp
+*.dep
+*.sbr
+*.bak
+*.tmp
+*.hex
+*.bin
+*.axf
+*.elf
+
+# Editor and local logs
+.vscode/*.log
+.vscode/*.log.lock
+
+# OS files
+Thumbs.db
+desktop.ini
