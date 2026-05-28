@@ -210,7 +210,7 @@
 					case 0x25:
 					{						
 						tmp=IICBUF;
-                        Flag_buf.Cal_Flag = tmp;						
+                        Cal_Flag = tmp;						
 						break;
 					}
 					
