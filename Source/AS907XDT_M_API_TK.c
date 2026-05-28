@@ -259,13 +259,13 @@ void Set_Next_SNS(void);
 //输出参数： 无
 //返 回 值： 无
 //-----------------------------------------------------------------//
-extern volatile bit Updata_CAL_flag=0; //是否在标定中的标志位，0：不在标定中，1：在标定中
+ 
 void Set_Next_SNS(void)
 {
     uchar i;
 
     /***********5-25**********************/
-    if (adjust_done_flag == 1 && EEPROM_buf.EEP_Data[SNS_NUM * 4] == 0x55  &&Updata_CAL_flag==0)
+    if (adjust_done_flag == 1 && EEPROM_buf.EEP_Data[SNS_NUM * 4] == 0x55  && Flag_buf.Updata_CAL_flag==0)
     {
         for (i = 0; i < SNS_NUM; i++)
         {

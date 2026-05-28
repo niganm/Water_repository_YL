@@ -5,8 +5,8 @@ void main(void)
     //MCU_Init()初始化函数，调用函数有WDT_Init()、Default_Set_IO()、
     //Init_IO()、Function_Init()。
     MCU_Init();
-   
-
+   SET_PB5_IO_IN;
+   SET_PB5_PU_ON;
     while (adjust_done_flag == 0)  //如果没有自适应成功就卡住中断里面
     {
         WDT_CTRL = 7;

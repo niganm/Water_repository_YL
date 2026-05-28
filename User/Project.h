@@ -306,9 +306,7 @@
 #define TRUN_PD7 {if(PD7 != 0){PD7 = 0;}else{PD7 = 1;}}
 
 
-//#define  Water_Differ 1000
-#define Water_Max_Differ 700
-#define Water_Min_Differ 500
+
 
 
 extern void Project(void);

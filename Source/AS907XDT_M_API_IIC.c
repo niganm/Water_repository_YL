@@ -18,7 +18,7 @@
 	
 #endif 
   uchar i2c_rxbuf[2];
-  uchar Vsion =0x06; //version
+  uchar Vsion =0x06;
 
 #if IICS_EN
 	#if (TRACEMODE==0)
@@ -210,7 +210,7 @@
 					case 0x25:
 					{						
 						tmp=IICBUF;
-                        Cal_Flag = tmp;						
+                        Flag_buf.Cal_Flag = tmp;						
 						break;
 					}
 					

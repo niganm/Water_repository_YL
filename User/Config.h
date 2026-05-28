@@ -237,13 +237,13 @@ typedef unsigned char BYTE;
 
 //</h> 按键扫描参数配置
 
-#define ADJUST_STE  0               //自适应步进
-#define ADJUST_LINE (((((ulong)0x0001<<(CTK_RESO + 9)))*70)/100)//自适应目标线-分辨率最大计数的70%
+#define ADJUST_STE     1            //自适应步进
+#define ADJUST_LINE (((((ulong)0x0001<<(CTK_RESO + 9)))*50)/100)//自适应目标线-分辨率最大计数的50%
 
 //<h> 按键软件滤波配置
 //<e>CS_SW:                 滤波算法开关1:打开;0:关闭
 //<i>CS_SW:默认开
-#define CS_SW                   0   //CS开关1为开；0为关，使用"CS_DataDeal_V1.0"库时CS_SW = 1;开启后按键响应速度有所下降。
+#define CS_SW                   1   //CS开关1为开；0为关，使用"CS_DataDeal_V1.0"库时CS_SW = 1;开启后按键响应速度有所下降。
 
 #if (CS_SW == 1)
     //<o>CS_F_NUM:          滤波采样次数<2-20>

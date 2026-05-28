@@ -4,10 +4,10 @@
 
 typedef struct 
 {
-   uint  Null_Data[SNS_NUM];           //缺水数据
-   uint  Pull_i_Data[SNS_NUM];         //电流源数据
-   uint  Raw_Data_Fil[SNS_NUM];        //滤波后的数据
-   uchar EEP_Data[SNS_NUM * 4 + 5];    //EEPROM数据缓存区，前2*SNS_NUM个元素存储Null_Data和Pull_i_Data，最后5个元素存储标定状态、满水阈值和缺水阈值
+   uint  Null_Data[SNS_NUM];            //缺水数据
+   uint  Pull_i_Data[SNS_NUM];          //电流源数据
+   uint  Raw_Data_Fil[SNS_NUM];         //滤波后的数据
+   uchar EEP_Data[SNS_NUM * 4 + 5];     //EEPROM数据缓存区，前2*SNS_NUM个元素存储Null_Data和Pull_i_Data，最后5个元素存储标定状态、满水阈值和缺水阈值
 } EEPROM;  //EEPROM数据结构体
 
 typedef struct 
@@ -23,10 +23,13 @@ typedef struct
 {
    uchar Full_Diff;                     //满水阈值
    uchar Null_Diff;                     //缺水阈值
-   uchar CAL_Fil_Queet_CNT;    //校准滤波队列计数器，记录已经采集了多少个校准数据
-   uchar CAL_Fil_Queet_0[8];   //校准滤波队列0，存储采集到的8个校准数据
-   uchar CAL_Fil_Queet_1[8];   //校准滤    波队列1，存储采集到的8个校准数据
-} CAL;
+   uchar CAL_Fil_Queet_CNT;             //校准滤波队列计数器，记录已经采集了多少个校准数据
+   uint  CAL_Fil_Queet_0[8];            //校准滤波队列0，存储采集到的8个校准数据
+   uint  CAL_Fil_Queet_1[8];            //校准滤波队列1，存储采集到的8个校准数据
+   ulong Queet_Sum[SNS_NUM];            //校准滤波队列0的和
+   uint  Queet_average[SNS_NUM];        //校准滤波队列0的平均值
+   
+} CAL;  //标定数据结构体
 
 typedef struct 
 {
