@@ -18,7 +18,7 @@
 	
 #endif 
   uchar i2c_rxbuf[2];
-  uchar Vsion =0x01;
+  uchar Vsion =0x06; //version
 
 #if IICS_EN
 	#if (TRACEMODE==0)

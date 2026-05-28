@@ -29,8 +29,8 @@ uchar Cal_Flag=0 ;//写入的标定标志位
 uchar Read_Cal_Flag=0;
 uchar Water_Out;//水位结果输出
 
-xdata uint Full_Diff = 2700;  //6000
-xdata uint Null_Diff = 200;//4000
+xdata uint Full_Diff = 1000;  //6000
+xdata uint Null_Diff = 500;//4000
 bit Raw_Data_Renew_Flag;
 
 
